@@ -12,7 +12,7 @@ source's attribution on the map.
 
 Requires a Gramps Web whose plugins can add map layers
 (`registerMapLayers`, proposed in
-[gramps-web#1583](https://github.com/gramps-project/gramps-web/issues/1583)).
+[gramps-web#1891](https://github.com/gramps-project/gramps-web/pull/1891)).
 
 ![The Franziscean Cadastre of Graz in the map view of Gramps Web](docs/styria-graz.jpg)
 
