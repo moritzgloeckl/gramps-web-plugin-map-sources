@@ -1,0 +1,17 @@
+{
+  "name": "gramps-web-plugin-map-sources",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "serve": "node serve.mjs",
+    "dev": "node serve.mjs & rollup -c -w",
+    "check": "gramps-web-plugin check",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@gramps-web/plugin-tools": "^0.2.0",
+    "rollup": "^4.67.5",
+    "vitest": "^5.1.0"
+  }
+}
