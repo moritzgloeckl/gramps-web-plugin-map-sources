@@ -12,6 +12,11 @@ source's attribution on the map.
 
 Requires a Gramps Web with plugin API 1.1.
 
+![The Franziscean Cadastre of Graz in the map view of Gramps Web](docs/styria-graz.jpg)
+
+[Austria](docs/austria.md) lists the historical cadastre maps of the
+Austrian states as they worked in December 2026, with more screenshots.
+
 ## Adding a map
 
 Add a source with
@@ -39,8 +44,7 @@ The URL template takes one of these forms:
   `...?SERVICE=WMTS&REQUEST=GetCapabilities`, followed by `#` and the layer's
   identifier if the service has several layers. The plugin reads the tile
   matrix set from it and, if it is not Web Mercator, reprojects the tiles in
-  the browser. It knows the Austrian Gauss-Krüger systems (EPSG:31254 to
-  31259) and ETRS89 / UTM 32N and 33N (EPSG:25832, 25833).
+  the browser. It knows the Austrian Gauss-Krüger systems (EPSG:31254 to 31259) and ETRS89 / UTM 32N and 33N (EPSG:25832, 25833).
 
 The tiles are loaded by each user's browser straight from the service, so
 the service has to be public, serve its tiles over HTTPS and allow
