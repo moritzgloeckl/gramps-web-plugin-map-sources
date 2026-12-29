@@ -16,12 +16,12 @@ Requires a Gramps Web with plugin API 1.1.
 
 Add a source with
 
-| Field                       | Content                                                                   |
-| --------------------------- | ------------------------------------------------------------------------- |
-| Title                       | The name of the map in the layer switcher                                 |
-| Author, Pub. info           | The attribution shown on the map, e.g. the provider and the licence       |
-| Attribute `map:tiles`       | The tile URL template of the map service, see below                       |
-| Attribute `map:bounds`      | Optional: the area the map covers, as `[[lat, lng], [lat, lng]]`          |
+| Field                  | Content                                                             |
+| ---------------------- | ------------------------------------------------------------------- |
+| Title                  | The name of the map in the layer switcher                           |
+| Author, Pub. info      | The attribution shown on the map, e.g. the provider and the licence |
+| Attribute `map:tiles`  | The tile URL template of the map service, see below                 |
+| Attribute `map:bounds` | Optional: the area the map covers, as `[[lat, lng], [lat, lng]]`    |
 
 `map:bounds` has the same format as for images placed on the map. With it,
 the map is only listed where it covers the map view, and no tiles are
@@ -35,11 +35,25 @@ The URL template takes one of these forms:
 - WMS GetMap: `...?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=...&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true`
 - ArcGIS MapServer `export` or ImageServer `exportImage`:
   `...?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png&f=image`
+- The capabilities of a WMTS, `.../WMTSCapabilities.xml` or
+  `...?SERVICE=WMTS&REQUEST=GetCapabilities`, followed by `#` and the layer's
+  identifier if the service has several layers. The plugin reads the tile
+  matrix set from it and, if it is not Web Mercator, reprojects the tiles in
+  the browser. It knows the Austrian Gauss-Krüger systems (EPSG:31254 to
+  31259) and ETRS89 / UTM 32N and 33N (EPSG:25832, 25833).
 
 The tiles are loaded by each user's browser straight from the service, so
-the service has to be public, serve Web Mercator (EPSG:3857) over HTTPS and
-allow cross-origin requests (CORS). If a map's tiles fail to load, the
-layer switcher says so.
+the service has to be public, serve its tiles over HTTPS and allow
+cross-origin requests (CORS). If a map's tiles fail to load, the layer
+switcher says so.
+
+### Clipping a map
+
+Some services fill the area around their map with white or grey, which
+covers the maps of neighbouring regions. Attach a GeoJSON file with the
+region's boundary (a Polygon or MultiPolygon, `.geojson`) to the source as
+a media object: the map is then transparent outside it. The first GeoJSON
+file among the source's media counts.
 
 Whether you may use a map service is between you and its provider: check
 its terms before you add it. Private sources, and so their maps, are only

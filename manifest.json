@@ -2,6 +2,6 @@
   "key": "map-sources",
   "name": "Maps from sources",
   "description": "Shows sources with a map:tiles attribute as layers on the map.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "pluginApi": "1.1"
 }

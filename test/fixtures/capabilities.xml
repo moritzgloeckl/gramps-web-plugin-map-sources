@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Capabilities xmlns="http://www.opengis.net/wmts/1.0" xmlns:ows="http://www.opengis.net/ows/1.1" version="1.0.0">
+  <Contents>
+    <Layer>
+      <ows:Title>Cadastre</ows:Title>
+      <ows:Identifier>cadastre</ows:Identifier>
+      <ows:WGS84BoundingBox crs="urn:ogc:def:crs:OGC:2:84">
+        <ows:LowerCorner>12.44 46.13</ows:LowerCorner>
+        <ows:UpperCorner>15.39 47.42</ows:UpperCorner>
+      </ows:WGS84BoundingBox>
+      <Style isDefault="true"><ows:Identifier>default</ows:Identifier></Style>
+      <Format>image/jpg</Format>
+      <TileMatrixSetLink><TileMatrixSet>gk_m31</TileMatrixSet></TileMatrixSetLink>
+      <ResourceURL format="image/jpg" resourceType="tile" template="https://tiles.example.org/{Style}/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.jpg"/>
+    </Layer>
+    <Layer>
+      <ows:Title>Other</ows:Title>
+      <ows:Identifier>other</ows:Identifier>
+      <Style><ows:Identifier>plain</ows:Identifier></Style>
+      <TileMatrixSetLink><TileMatrixSet>unknown</TileMatrixSet></TileMatrixSetLink>
+      <TileMatrixSetLink><TileMatrixSet>mercator</TileMatrixSet></TileMatrixSetLink>
+      <ResourceURL format="image/png" resourceType="tile" template="https://tiles.example.org/other/{TileMatrix}/{TileCol}/{TileRow}.png"/>
+    </Layer>
+    <TileMatrixSet>
+      <ows:Identifier>gk_m31</ows:Identifier>
+      <ows:SupportedCRS>urn:ogc:def:crs:EPSG::31258</ows:SupportedCRS>
+      <TileMatrix>
+        <ows:Identifier>00</ows:Identifier>
+        <ScaleDenominator>944942.3660750897</ScaleDenominator>
+        <TopLeftCorner>5001000.0 -5172500.0</TopLeftCorner>
+        <TileWidth>512</TileWidth><TileHeight>512</TileHeight>
+        <MatrixWidth>43</MatrixWidth><MatrixHeight>36</MatrixHeight>
+      </TileMatrix>
+      <TileMatrix>
+        <ows:Identifier>08</ows:Identifier>
+        <ScaleDenominator>9449.423660750897</ScaleDenominator>
+        <TopLeftCorner>5001000.0 -5172500.0</TopLeftCorner>
+        <TileWidth>512</TileWidth><TileHeight>512</TileHeight>
+        <MatrixWidth>4300</MatrixWidth><MatrixHeight>3600</MatrixHeight>
+      </TileMatrix>
+    </TileMatrixSet>
+    <TileMatrixSet>
+      <ows:Identifier>unknown</ows:Identifier>
+      <ows:SupportedCRS>urn:ogc:def:crs:EPSG::2056</ows:SupportedCRS>
+    </TileMatrixSet>
+    <TileMatrixSet>
+      <ows:Identifier>mercator</ows:Identifier>
+      <ows:SupportedCRS>urn:ogc:def:crs:EPSG:6.18:3:3857</ows:SupportedCRS>
+      <TileMatrix>
+        <ows:Identifier>0</ows:Identifier>
+        <ScaleDenominator>559082264.0287178</ScaleDenominator>
+        <TopLeftCorner>-20037508.3427892 20037508.3427892</TopLeftCorner>
+        <TileWidth>256</TileWidth><TileHeight>256</TileHeight>
+        <MatrixWidth>1</MatrixWidth><MatrixHeight>1</MatrixHeight>
+      </TileMatrix>
+    </TileMatrixSet>
+  </Contents>
+</Capabilities>

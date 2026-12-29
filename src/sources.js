@@ -1,11 +1,15 @@
 /*
-Map layers from the tree's sources. A source with a `map:tiles` attribute,
-the tile URL template of a map service, is shown as a layer on the map:
+Map layers from the tree's sources. A source with a `map:tiles` attribute is
+shown as a layer on the map:
 
+- `map:tiles` is the tile URL template of the map service, or the URL of the
+  capabilities of a WMTS, see wmts.js,
 - its title names the layer,
 - its author and publication info are the attribution shown on the map,
 - an optional `map:bounds` attribute, [[lat, lng], [lat, lng]] as for media
-  on the map, is the area the map covers.
+  on the map, is the area the map covers,
+- an optional GeoJSON file among its media is a polygon outside of which the
+  map is transparent, for services that fill the area around their data.
 */
 
 export const TILES_ATTRIBUTE = 'map:tiles'
@@ -15,16 +19,18 @@ export const DEFAULT_OPACITY = 0.8
 
 const KEYS = ['handle', 'gramps_id', 'title', 'author', 'pubinfo']
 
-// The API URL of the sources with a map:tiles attribute
+const GEOJSON_MIMES = ['application/geo+json', 'application/vnd.geo+json']
+
+// The API URL of the sources with a map:tiles attribute, with their media
 export function sourcesUrl() {
   const rules = {
     rules: [
       {name: 'HasAttribute', values: [TILES_ATTRIBUTE, '.*'], regex: true},
     ],
   }
-  const keys = [...KEYS, 'attribute_list'].join(',')
-  return `/api/sources/?keys=${keys}&rules=${encodeURIComponent(
-    JSON.stringify(rules)
+  const keys = [...KEYS, 'attribute_list', 'media_list', 'extended'].join(',')
+  return `/api/sources/?keys=${keys}&extend=media_list&rules=${encodeURIComponent(
+    JSON.stringify(rules),
   )}`
 }
 
@@ -49,7 +55,7 @@ export function parseBounds(value) {
       corner =>
         Array.isArray(corner) &&
         corner.length === 2 &&
-        corner.every(Number.isFinite)
+        corner.every(Number.isFinite),
     )
   ) {
     return undefined
@@ -63,29 +69,39 @@ export function parseBounds(value) {
   ]
 }
 
-// The map layer of a source, or null without a map:tiles attribute
-export function sourceToLayer(source) {
-  const url = attributeValue(source, TILES_ATTRIBUTE)
-  if (!url) return null
+export function isGeoJsonMedia(media) {
+  return (
+    GEOJSON_MIMES.includes(media?.mime) || /\.geojson$/i.test(media?.path ?? '')
+  )
+}
+
+// The map of a source as {name, title, opacity, attribution, tiles, bounds,
+// clipMedia}, or null without a map:tiles attribute. clipMedia is the first
+// GeoJSON file among its media.
+export function sourceToMap(source) {
+  const tiles = attributeValue(source, TILES_ATTRIBUTE)
+  if (!tiles) return null
   const title = source.title?.trim() || source.gramps_id
   const credits = [source.author, source.pubinfo]
     .map(text => text?.trim())
     .filter(Boolean)
   const bounds = parseBounds(attributeValue(source, BOUNDS_ATTRIBUTE))
+  const clipMedia = source.extended?.media?.find(isGeoJsonMedia)
   return {
     name: source.handle,
     title,
     opacity: DEFAULT_OPACITY,
-    url,
     attribution: credits.length > 0 ? credits.join(', ') : title,
+    tiles,
     ...(bounds ? {bounds} : {}),
+    ...(clipMedia ? {clipMedia} : {}),
   }
 }
 
-// The map layers of the sources, by title
-export function sourcesToLayers(sources) {
+// The maps of the sources, by title
+export function sourcesToMaps(sources) {
   return (sources ?? [])
-    .map(sourceToLayer)
+    .map(sourceToMap)
     .filter(Boolean)
     .sort((a, b) => a.title.localeCompare(b.title))
 }
