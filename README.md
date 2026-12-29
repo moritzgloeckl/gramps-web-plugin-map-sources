@@ -10,7 +10,9 @@ The plugin ships no maps. It shows the sources of your tree that have a
 of the map, off until you switch them on, with an opacity slider and the
 source's attribution on the map.
 
-Requires a Gramps Web with plugin API 1.1.
+Requires a Gramps Web whose plugins can add map layers
+(`registerMapLayers`, proposed in
+[gramps-web#1583](https://github.com/gramps-project/gramps-web/issues/1583)).
 
 ![The Franziscean Cadastre of Graz in the map view of Gramps Web](docs/styria-graz.jpg)
 

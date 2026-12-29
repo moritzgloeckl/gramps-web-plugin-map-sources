@@ -218,16 +218,28 @@ describe('buildLayers', () => {
 describe('register', () => {
   it('registers map layers built from the API response', async () => {
     let getLayers
-    await register({registerMapLayers: fn => (getLayers = fn)})
+    await register({
+      apiVersion: '1.1',
+      registerMapLayers: fn => (getLayers = fn),
+    })
     const apiGet = vi.fn(async () => ({data: [source()]}))
     const layers = await getLayers({apiGet})
     expect(apiGet).toHaveBeenCalledWith(sourcesUrl())
     expect(layers.map(layer => layer.name)).toEqual(['S1'])
   })
 
+  it('says so in a Gramps Web without map layers', async () => {
+    await expect(register({apiVersion: '1.0'})).rejects.toThrow(
+      /needs a Gramps Web with map layers/,
+    )
+  })
+
   it('fails when the API does', async () => {
     let getLayers
-    await register({registerMapLayers: fn => (getLayers = fn)})
+    await register({
+      apiVersion: '1.1',
+      registerMapLayers: fn => (getLayers = fn),
+    })
     await expect(
       getLayers({apiGet: async () => ({error: 'Forbidden'})}),
     ).rejects.toThrow('Forbidden')

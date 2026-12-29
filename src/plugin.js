@@ -7,6 +7,11 @@ import {sourcesUrl} from './sources.js'
 import {buildLayers} from './layers.js'
 
 export async function register(host) {
+  if (typeof host.registerMapLayers !== 'function') {
+    throw new Error(
+      `Maps from sources needs a Gramps Web with map layers for plugins (plugin API ${host.apiVersion} has none)`,
+    )
+  }
   host.registerMapLayers(async appState => {
     const {data, error} = await appState.apiGet(sourcesUrl())
     if (error) {

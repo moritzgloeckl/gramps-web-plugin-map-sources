@@ -1,7 +1,7 @@
 {
   "key": "map-sources",
   "name": "Maps from sources",
-  "description": "Shows sources with a map:tiles attribute as layers on the map.",
+  "description": "Shows map services, such as historical cadastral maps, as layers on the map. Each map is a source in your tree.",
   "version": "0.2.0",
   "pluginApi": "1.1"
 }
