@@ -69,7 +69,3 @@ Land Steiermark, Land Kärnten – KAGIS, each CC BY 4.0. Base map: OpenFreeMap
 © OpenMapTiles, data © OpenStreetMap contributors.
 
 ![Three cadastre maps joining at the state borders](three-states.jpg)
-
-A map whose tiles fail to load:
-
-![The layer switcher saying that a map could not be loaded](failed-tiles.jpg)

@@ -10,8 +10,7 @@ import {createLoader} from './reproject.js'
 
 // A loadTile for a WMTS that reads its capabilities with the first tile, so
 // that the service is only contacted once the layer is switched on. If the
-// capabilities can't be read, the layer's tiles fail to load, which Gramps
-// Web shows in the layer switcher.
+// capabilities can't be read, the layer's tiles fail to load.
 function wmtsLoader(url, {fetchFn, transparentWhite}) {
   let loader
   const load = async () => {

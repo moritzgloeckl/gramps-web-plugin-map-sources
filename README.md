@@ -55,8 +55,7 @@ The URL takes one of these forms:
 The tiles are loaded by each user's browser straight from the service, so
 the service has to be public, serve its tiles over HTTPS and allow
 cross-origin requests (CORS). It sees the user's IP address, but only for
-maps the user switches on. If a map's tiles fail to load, the layer
-switcher says so.
+maps the user switches on.
 
 ### Making white transparent
 
