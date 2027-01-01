@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import {describe, it, expect, vi, beforeEach} from 'vitest'
+import {describe, it, expect, vi, beforeEach, afterEach} from 'vitest'
 import {connectHost, toLayer} from '../src/settings.js'
 
 const XYZ = 'https://tiles.example.org/{z}/{x}/{y}.png'
@@ -26,6 +26,20 @@ beforeEach(() => {
     }),
   }
   connectHost(host)
+  // the map services: the tiles of the first map load
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async url =>
+      url.startsWith('https://tiles.example.org/')
+        ? new Response('png', {headers: {'Content-Type': 'image/png'}})
+        : new Response('', {status: 404}),
+    ),
+  )
+  vi.stubGlobal('createImageBitmap', async () => ({close() {}}))
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
 async function makePage({canEditTree = true} = {}) {
@@ -75,6 +89,28 @@ describe('the settings page', () => {
     })
     expect(page._saved).toBe(true)
     expect(page._changed).toBe(false)
+  })
+
+  it('checks the maps after saving', async () => {
+    const page = await makePage()
+    page._add()
+    const added = page._drafts[1]
+    page._change(1, {title: 'Broken', url: 'https://x.example/{z}/{x}/{y}'})
+    await page._save()
+    expect(page._checks).toEqual({
+      [SAVED.id]: null,
+      [added.id]: ['The map service answered with an error (HTTP %s).', 404],
+    })
+    await page.updateComplete
+    expect(page.shadowRoot.textContent).toContain(
+      'This map may stay empty: The map service answered with an error (HTTP 404).',
+    )
+    // until the map is changed
+    page._change(1, {title: 'Changed'})
+    expect(page._checks).toEqual({[SAVED.id]: null})
+    page._checks = {[SAVED.id]: 'checking'}
+    await page.updateComplete
+    expect(page.shadowRoot.textContent).toContain('Checking the map service')
   })
 
   it('does not save invalid maps', async () => {

@@ -32,7 +32,9 @@ On the plugin's page, add a map with
 | Make white transparent | For a service that fills the area around its map with white, see below |
 
 and save. The map shows after the page is reloaded, since Gramps Web takes
-the maps when the plugin loads.
+the maps when the plugin loads. After saving, the page loads a tile of each
+map from the middle of its area and says if that fails, for example because
+the URL is wrong or the service doesn't allow cross-origin requests.
 
 With an area, the map is only listed where it covers the map view, and no
 tiles are requested outside.

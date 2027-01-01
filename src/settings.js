@@ -1,11 +1,13 @@
 /*
 The plugin's page, where owners add, change and remove maps. Changes show
 on the map after a reload, since Gramps Web takes the map layers when the
-plugin loads.
+plugin loads. After saving, the page checks that each map's service gives
+a tile.
 */
 
 import {LitElement, css, html} from 'lit'
 import {GrampsjsPluginMixin} from '@gramps-web/plugin-sdk'
+import {checkMap} from './check.js'
 import {
   checkLayer,
   formatBounds,
@@ -49,6 +51,7 @@ export class MapSourcesSettings extends GrampsjsPluginMixin(LitElement) {
       _saved: {state: true},
       _error: {state: true},
       _showErrors: {state: true},
+      _checks: {state: true},
     }
   }
 
@@ -109,6 +112,9 @@ export class MapSourcesSettings extends GrampsjsPluginMixin(LitElement) {
     this._saved = false
     this._error = ''
     this._showErrors = false
+    // The check of each saved map by id: 'checking', null if a tile loaded,
+    // or why not, see checkMap
+    this._checks = {}
   }
 
   willUpdate() {
@@ -197,6 +203,7 @@ export class MapSourcesSettings extends GrampsjsPluginMixin(LitElement) {
             'Make white transparent, for a service that fills the area around its map with white',
           )}
         </label>
+        ${this._renderCheck(this._checks[draft.id])}
         ${
           canEdit
             ? html`<div class="remove">
@@ -208,6 +215,19 @@ export class MapSourcesSettings extends GrampsjsPluginMixin(LitElement) {
         }
       </div>
     `
+  }
+
+  _renderCheck(check) {
+    if (check === undefined) return ''
+    if (check === 'checking') {
+      return html`<p class="note">${this._('Checking the map service…')}</p>`
+    }
+    if (check === null) {
+      return html`<p class="note">${this._('A tile of this map loaded.')}</p>`
+    }
+    return html`<p class="error">
+      ${this._('This map may stay empty: %s', this._(...check))}
+    </p>`
   }
 
   _renderActions() {
@@ -238,6 +258,8 @@ export class MapSourcesSettings extends GrampsjsPluginMixin(LitElement) {
   }
 
   _change(index, fields) {
+    const {[this._drafts[index].id]: _, ...checks} = this._checks
+    this._checks = checks
     this._drafts = this._drafts.map((draft, i) =>
       i === index ? {...draft, ...fields} : draft,
     )
@@ -282,6 +304,20 @@ export class MapSourcesSettings extends GrampsjsPluginMixin(LitElement) {
     }
     this._savedLayers = JSON.stringify(layers)
     this._saved = true
+    await this._check(layers)
+  }
+
+  async _check(layers) {
+    this._checks = Object.fromEntries(layers.map(({id}) => [id, 'checking']))
+    await Promise.all(
+      layers.map(async layer => {
+        const check = await checkMap(layer)
+        // unless the map was changed meanwhile
+        if (this._checks[layer.id] === 'checking') {
+          this._checks = {...this._checks, [layer.id]: check}
+        }
+      }),
+    )
   }
 }
 

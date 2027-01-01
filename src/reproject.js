@@ -7,7 +7,7 @@ coordinates are interpolated, which is exact enough within a tile.
 */
 
 import {getSystem} from './crs.js'
-import {makeWhiteTransparent} from './tiles.js'
+import {HttpError, makeWhiteTransparent} from './tiles.js'
 import {fillTemplate} from './wmts.js'
 
 const EARTH_HALF = 20037508.342789244
@@ -81,7 +81,7 @@ function extent(points) {
 async function loadImage(url, fetchFn, signal) {
   const response = await fetchFn(url, {signal})
   if (response.status === 404) return null
-  if (!response.ok) throw new Error(`${response.status} ${url}`)
+  if (!response.ok) throw new HttpError(response.status, url)
   return createImageBitmap(await response.blob())
 }
 

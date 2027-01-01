@@ -11,6 +11,14 @@ const TILE_PLACEHOLDERS = /\{(z|x|y|quadkey|bbox-epsg-3857)\}/g
 // Channels at least this bright on all of red, green and blue count as white
 const WHITE = 245
 
+// An answer of a map service with an error status
+export class HttpError extends Error {
+  constructor(status, url) {
+    super(`HTTP ${status} ${url}`)
+    this.status = status
+  }
+}
+
 // Whether `url` is an http(s) URL template with {z}/{x}/{y}, {quadkey} or,
 // for WMS and ArcGIS services, {bbox-epsg-3857}, as Gramps Web takes them
 export function isTileUrl(url) {
@@ -78,7 +86,7 @@ export function makeWhiteTransparent(pixels) {
 export async function loadTransparentTile(url, {fetchFn, signal}) {
   const response = await fetchFn(url, {signal})
   if (response.status === 404) return null
-  if (!response.ok) throw new Error(`${response.status} ${url}`)
+  if (!response.ok) throw new HttpError(response.status, url)
   const image = await createImageBitmap(await response.blob())
   const canvas = new OffscreenCanvas(image.width, image.height)
   const context = canvas.getContext('2d')
