@@ -57,7 +57,7 @@ export class MapSourcesSettings extends GrampsjsPluginMixin(LitElement) {
       :host {
         display: block;
         max-width: 48em;
-        padding: 0 16px 32px;
+        padding: 8px 24px 32px;
       }
 
       .map {
@@ -127,7 +127,6 @@ export class MapSourcesSettings extends GrampsjsPluginMixin(LitElement) {
     if (this._drafts === null) return ''
     const canEdit = Boolean(this.appState?.permissions?.canEditTree)
     return html`
-      <h2>${this._('Map sources')}</h2>
       <p>
         ${this._(
           'Maps from map services, such as historical cadastral maps, that the map shows as layers under "External".',
@@ -257,6 +256,8 @@ export class MapSourcesSettings extends GrampsjsPluginMixin(LitElement) {
         transparentWhite: false,
       },
     ]
+    // a new map is not wrong before it is filled in
+    this._showErrors = false
     this._saved = false
   }
 

@@ -4,9 +4,16 @@ A [Gramps Web](https://www.grampsweb.org/) plugin that shows map services
 of your choice, such as historical cadastral maps, as layers on the map.
 
 The plugin ships no maps. The owners of a tree add the maps they may use on
-the plugin's page, "Map sources" in the menu. The maps appear under
-"External" in the layer switcher of the map, off until you switch them on,
-with an opacity slider and their attribution on the map.
+the plugin's page, "Map sources", which Settings → Plugins links to and
+where owners can also put it in the menu. The maps appear under "External"
+in the layer switcher of the map, off until you switch them on, with an
+opacity slider and their attribution on the map.
+
+![The plugin's page with two maps](docs/settings.jpg)
+
+[Austria](docs/austria.md) collects links to the historical cadastre maps
+of the Austrian states. Check the terms of a service for your own use
+before you add it.
 
 Requires a Gramps Web with plugin API 1.2, whose plugins can add map layers
 (`registerMapLayer`, proposed in

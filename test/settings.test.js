@@ -83,6 +83,9 @@ describe('the settings page', () => {
     await page._save()
     expect(host.setTreeConfig).not.toHaveBeenCalled()
     expect(page._showErrors).toBe(true)
+    // until another map is added
+    page._add()
+    expect(page._showErrors).toBe(false)
   })
 
   it('shows an error when saving fails', async () => {
