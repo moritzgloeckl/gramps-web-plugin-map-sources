@@ -7,6 +7,7 @@ coordinates are interpolated, which is exact enough within a tile.
 */
 
 import {getSystem} from './crs.js'
+import {makeWhiteTransparent} from './tiles.js'
 import {fillTemplate} from './wmts.js'
 
 const EARTH_HALF = 20037508.342789244
@@ -159,10 +160,16 @@ export function sampleTile(points, mosaic, origin, resolution, size) {
 }
 
 // A loadTile({z, x, y, signal}) for the WMTS layer `caps`, drawing tiles of
-// `size` pixels from at most `maxTiles` WMTS tiles each
+// `size` pixels from at most `maxTiles` WMTS tiles each, with their white
+// transparent if `transparentWhite`
 export function createLoader(
   caps,
-  {fetchFn = (...args) => fetch(...args), size = 512, maxTiles = 16} = {},
+  {
+    fetchFn = (...args) => fetch(...args),
+    size = 512,
+    maxTiles = 16,
+    transparentWhite = false,
+  } = {},
 ) {
   const {toProjected} = getSystem(caps.epsg)
   return async ({z, x, y, signal}) => {
@@ -193,18 +200,11 @@ export function createLoader(
         range.row0 * matrix.tileHeight * matrix.resolution,
     ]
     const pixels = sampleTile(points, mosaic, origin, matrix.resolution, size)
+    if (transparentWhite) makeWhiteTransparent(pixels)
     const canvas = new OffscreenCanvas(size, size)
     canvas
       .getContext('2d')
       .putImageData(new ImageData(pixels, size, size), 0, 0)
     return canvas.convertToBlob({type: 'image/png'})
   }
-}
-
-// The zoom at which a tile of `size` pixels is about as fine as the finest
-// matrix, at the latitude `lat`
-export function maxZoom(caps, lat, size = 512) {
-  const finest = Math.min(...caps.matrices.map(m => m.resolution))
-  const metresPerTile = 2 * EARTH_HALF * Math.cos((lat * Math.PI) / 180)
-  return Math.ceil(Math.log2(metresPerTile / (size * finest)))
 }

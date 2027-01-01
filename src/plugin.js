@@ -1,24 +1,29 @@
 /*
-Gramps Web plugin: shows the tree's sources that have a map:tiles attribute
-as layers on the map, see sources.js
+Gramps Web plugin: shows map services that the tree's owners add on the
+plugin's page as layers on the map, see config.js
 */
 
-import {sourcesUrl} from './sources.js'
-import {buildLayers} from './layers.js'
+import {getLayers} from './config.js'
+import {toMapLayer} from './layers.js'
+import {connectHost} from './settings.js'
+
+// Three stacked sheets
+const ICON =
+  'M12,3L21,8L12,13L3,8Z M3,12L4.8,11L12,15L19.2,11L21,12L12,17Z M3,16L4.8,15L12,19L19.2,15L21,16L12,21Z'
 
 export async function register(host) {
-  if (typeof host.registerMapLayers !== 'function') {
-    throw new Error(
-      `Maps from sources needs a Gramps Web with map layers for plugins (plugin API ${host.apiVersion} has none)`,
-    )
-  }
-  host.registerMapLayers(async appState => {
-    const {data, error} = await appState.apiGet(sourcesUrl())
-    if (error) {
-      throw new Error(error)
+  connectHost(host)
+  getLayers(host.getTreeConfig()).forEach(map => {
+    try {
+      host.registerMapLayer(toMapLayer(map))
+    } catch (error) {
+      console.warn(`Map sources: leaving out "${map.title}":`, error)
     }
-    return buildLayers(data, {
-      apiGet: endpoint => appState.apiGet(endpoint),
-    })
+  })
+  host.registerView({
+    name: 'settings',
+    tag: 'map-sources-settings',
+    title: 'Map sources',
+    icon: ICON,
   })
 }

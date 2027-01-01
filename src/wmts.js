@@ -1,8 +1,8 @@
 /*
 Reading the capabilities of a WMTS: a map service whose tiles are in a tile
-matrix set of some coordinate system. A source's map:tiles can be the URL of
-the capabilities document, with the layer's identifier after a # if the
-service has several layers.
+matrix set of some coordinate system. A map's URL can be that of the
+capabilities document, with the layer's identifier after a # if the service
+has several layers.
 */
 
 import {epsgCode, getSystem, isSupported} from './crs.js'

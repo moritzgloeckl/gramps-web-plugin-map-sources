@@ -1,40 +1,36 @@
-# Maps from sources
+# Map sources
 
-A [Gramps Web](https://www.grampsweb.org/) plugin that shows map services,
-such as historical cadastral maps, as layers on the map. Each map is a
-source in your tree: genealogists cite historical maps as sources anyway,
-and this way the map is both the evidence and the way to look at it.
+A [Gramps Web](https://www.grampsweb.org/) plugin that shows map services
+of your choice, such as historical cadastral maps, as layers on the map.
 
-The plugin ships no maps. It shows the sources of your tree that have a
-`map:tiles` attribute. They appear under "External" in the layer switcher
-of the map, off until you switch them on, with an opacity slider and the
-source's attribution on the map.
+The plugin ships no maps. The owners of a tree add the maps they may use on
+the plugin's page, "Map sources" in the menu. The maps appear under
+"External" in the layer switcher of the map, off until you switch them on,
+with an opacity slider and their attribution on the map.
 
-Requires a Gramps Web whose plugins can add map layers
-(`registerMapLayers`, proposed in
+Requires a Gramps Web with plugin API 1.2, whose plugins can add map layers
+(`registerMapLayer`, proposed in
 [gramps-web#1891](https://github.com/gramps-project/gramps-web/pull/1891)).
-
-![The Franziscean Cadastre of Graz in the map view of Gramps Web](docs/styria-graz.jpg)
-
-[Austria](docs/austria.md) lists the historical cadastre maps of the
-Austrian states as they worked in December 2026, with more screenshots.
 
 ## Adding a map
 
-Add a source with
+On the plugin's page, add a map with
 
-| Field                  | Content                                                             |
-| ---------------------- | ------------------------------------------------------------------- |
-| Title                  | The name of the map in the layer switcher                           |
-| Author, Pub. info      | The attribution shown on the map, e.g. the provider and the licence |
-| Attribute `map:tiles`  | The tile URL template of the map service, see below                 |
-| Attribute `map:bounds` | Optional: the area the map covers, as `[[lat, lng], [lat, lng]]`    |
+| Field                  | Content                                                                |
+| ---------------------- | ---------------------------------------------------------------------- |
+| Title                  | The name of the map in the layer switcher                              |
+| URL                    | The map service, see below                                             |
+| Attribution            | Shown on the map, e.g. the provider and the licence                    |
+| Area                   | Optional: west, south, east and north in degrees                       |
+| Make white transparent | For a service that fills the area around its map with white, see below |
 
-`map:bounds` has the same format as for images placed on the map. With it,
-the map is only listed where it covers the map view, and no tiles are
-requested outside.
+and save. The map shows after the page is reloaded, since Gramps Web takes
+the maps when the plugin loads.
 
-The URL template takes one of these forms:
+With an area, the map is only listed where it covers the map view, and no
+tiles are requested outside.
+
+The URL takes one of these forms:
 
 - XYZ tiles: `https://example.org/tiles/{z}/{x}/{y}.png`, or `{quadkey}`
 - WMTS with a Web Mercator tile matrix set (`GoogleMapsCompatible`,
@@ -46,35 +42,30 @@ The URL template takes one of these forms:
   `...?SERVICE=WMTS&REQUEST=GetCapabilities`, followed by `#` and the layer's
   identifier if the service has several layers. The plugin reads the tile
   matrix set from it and, if it is not Web Mercator, reprojects the tiles in
-  the browser. It knows the Austrian Gauss-Krüger systems (EPSG:31254 to 31259) and ETRS89 / UTM 32N and 33N (EPSG:25832, 25833).
+  the browser. It knows the Austrian Gauss-Krüger systems (EPSG:31254 to 31259) and ETRS89 / UTM 32N and 33N (EPSG:25832, 25833). The capabilities
+  are only read once the map is switched on.
 
 The tiles are loaded by each user's browser straight from the service, so
 the service has to be public, serve its tiles over HTTPS and allow
-cross-origin requests (CORS). If a map's tiles fail to load, the layer
+cross-origin requests (CORS). It sees the user's IP address, but only for
+maps the user switches on. If a map's tiles fail to load, the layer
 switcher says so.
 
-### Clipping a map
+### Making white transparent
 
-Some services fill the area around their map with white or grey, which
-covers the maps of neighbouring regions. Attach a GeoJSON file with the
-region's boundary (a Polygon or MultiPolygon, `.geojson`) to the source as
-a media object: the map is then transparent outside it. The first GeoJSON
-file among the source's media counts.
+Some services fill the area around their map with white, which covers the
+maps of neighbouring regions. With "Make white transparent", the plugin
+loads the tiles itself and leaves out their white pixels. The paper of
+historical maps is usually not pure white and stays.
+
+### Terms and privacy
 
 Whether you may use a map service is between you and its provider: check
-its terms before you add it. Private sources, and so their maps, are only
-shown to users who may see private records.
+its terms before you add it. They can depend on who uses your tree and how,
+for example whether Gramps Web runs privately or on a paid hosting service.
 
-### Example
-
-The Franziscean Cadastre of Styria, published by Land Steiermark as open
-government data under CC BY 4.0:
-
-- Title: `Franziszeischer Kataster Steiermark`
-- Author: `Land Steiermark`
-- Pub. info: `CC BY 4.0`
-- `map:tiles`: `https://gis.stmk.gv.at/image/rest/services/OGD_RDATA/FranziszeischerKataster/ImageServer/exportImage?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=jpgpng&f=image`
-- `map:bounds`: `[[46.58, 13.54], [47.82, 16.23]]`
+The maps are kept in the tree's configuration, which everyone with access
+to the tree can read, guests included. Don't put keys or tokens into a URL.
 
 ## Developing
 

@@ -1,103 +1,50 @@
 /*
-The map layers for Gramps Web from the maps of the sources: a URL template
-is passed on, a WMTS gets a function that reprojects its tiles, and a GeoJSON
-file becomes the clip polygon.
-
-What is loaded for a layer is kept between calls, keyed by what it depends
-on, so that a layer that has not changed keeps the same clip and loadTile:
-Gramps Web loads a layer's tiles again when they change.
+The map layers for Gramps Web from the configured maps: a tile URL is passed
+on, and a WMTS gets a function that reprojects its tiles. A map whose white
+is made transparent loads its tiles itself, see tiles.js.
 */
 
-import {sourcesToMaps} from './sources.js'
+import {fillTileUrl, loadTransparentTile} from './tiles.js'
 import {isCapabilitiesUrl, parseCapabilities} from './wmts.js'
-import {createLoader, maxZoom} from './reproject.js'
+import {createLoader} from './reproject.js'
 
-const TILE_SIZE = 512
-
-// Promises of clip polygons by media handle and checksum
-const clips = new Map()
-// Promises of {loadTile, tileSize, maxzoom, bounds} by capabilities URL
-const services = new Map()
-
-function remember(cache, key, load) {
-  if (!cache.has(key)) {
-    const promise = load().catch(error => {
-      cache.delete(key)
-      throw error
-    })
-    cache.set(key, promise)
+// A loadTile for a WMTS that reads its capabilities with the first tile, so
+// that the service is only contacted once the layer is switched on. If the
+// capabilities can't be read, the layer's tiles fail to load, which Gramps
+// Web shows in the layer switcher.
+function wmtsLoader(url, {fetchFn, transparentWhite}) {
+  let loader
+  const load = async () => {
+    const [address, layerId = ''] = url.split('#')
+    const response = await fetchFn(address)
+    if (!response.ok) throw new Error(`${response.status} ${address}`)
+    const caps = parseCapabilities(await response.text(), layerId)
+    return createLoader(caps, {fetchFn, transparentWhite})
   }
-  return cache.get(key)
-}
-
-const isPolygonal = geojson =>
-  ['FeatureCollection', 'Feature', 'Polygon', 'MultiPolygon'].includes(
-    geojson?.type,
-  )
-
-// The GeoJSON of a media object, or undefined if it can't be loaded: the map
-// is then shown unclipped rather than not at all
-async function loadClip(media, apiGet) {
-  try {
-    return await remember(
-      clips,
-      `${media.handle}:${media.checksum}`,
-      async () => {
-        const {data, error} = await apiGet(`/api/media/${media.handle}/file`)
-        if (error) throw new Error(error)
-        if (!isPolygonal(data)) throw new Error('not a GeoJSON polygon')
-        return data
-      },
-    )
-  } catch (error) {
-    console.warn(`Clip polygon ${media.gramps_id ?? media.handle}:`, error)
-    return undefined
+  return async tile => {
+    loader ??= load()
+    return (await loader)(tile)
   }
 }
 
-// The tile fields of a layer of a WMTS. If the WMTS can't be read, its
-// tiles fail to load, which Gramps Web shows in the layer switcher.
-async function loadService(url, fetchFn) {
-  try {
-    return await remember(services, url, async () => {
-      const [address, layerId = ''] = url.split('#')
-      const response = await fetchFn(address)
-      if (!response.ok) throw new Error(`${response.status} ${address}`)
-      const caps = parseCapabilities(await response.text(), layerId)
-      const lat = caps.bounds ? (caps.bounds[1] + caps.bounds[3]) / 2 : 47
-      return {
-        loadTile: createLoader(caps, {fetchFn, size: TILE_SIZE}),
-        tileSize: TILE_SIZE,
-        maxzoom: maxZoom(caps, lat, TILE_SIZE),
-        ...(caps.bounds ? {bounds: caps.bounds} : {}),
-      }
-    })
-  } catch (error) {
-    console.warn(`WMTS ${url}:`, error)
-    return {loadTile: () => Promise.reject(error)}
+// The layer of a configured map, as host.registerMapLayer takes it
+export function toMapLayer(map, {fetchFn = (...args) => fetch(...args)} = {}) {
+  const {id, title, url, attribution, bounds, transparentWhite} = map
+  const layer = {
+    name: id,
+    title,
+    attribution,
+    ...(bounds ? {bounds} : {}),
   }
-}
-
-async function mapToLayer(map, {apiGet, fetchFn}) {
-  const {clipMedia, tiles, ...layer} = map
-  const [clip, source] = await Promise.all([
-    clipMedia ? loadClip(clipMedia, apiGet) : undefined,
-    isCapabilitiesUrl(tiles) ? loadService(tiles, fetchFn) : {url: tiles},
-  ])
-  // The source's own bounds win over those of the service
-  return {
-    ...source,
-    ...layer,
-    ...(clip ? {clip} : {}),
+  if (isCapabilitiesUrl(url)) {
+    return {...layer, loadTile: wmtsLoader(url, {fetchFn, transparentWhite})}
   }
-}
-
-// The map layers of the sources, as Gramps Web's registerMapLayers expects
-export function buildLayers(
-  sources,
-  {apiGet, fetchFn = (...args) => fetch(...args)},
-) {
-  return Promise.all(
-    sourcesToMaps(sources).map(map => mapToLayer(map, {apiGet, fetchFn})),
-  )
+  if (transparentWhite) {
+    return {
+      ...layer,
+      loadTile: ({z, x, y, signal}) =>
+        loadTransparentTile(fillTileUrl(url, z, x, y), {fetchFn, signal}),
+    }
+  }
+  return {...layer, url}
 }

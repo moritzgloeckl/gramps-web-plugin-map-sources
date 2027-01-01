@@ -11,7 +11,6 @@ import {
 } from '../src/wmts.js'
 import {
   chooseMatrix,
-  maxZoom,
   mercatorToLonLat,
   projectTileGrid,
   sampleTile,
@@ -176,10 +175,5 @@ describe('reprojection', () => {
     }
     const out = sampleTile(points, mosaic, [0, 2], 1, 2)
     expect([...out]).toEqual([...mosaic.data])
-  })
-
-  it('stops zooming in at the finest matrix', () => {
-    // 2.65 m per pixel at most: a 512 px tile at z15 has 1.6
-    expect(maxZoom(caps, 46.8)).toBe(15)
   })
 })
